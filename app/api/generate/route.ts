@@ -5,6 +5,8 @@ import { jsonrepair } from 'jsonrepair';
 import { buildStrategyPrompt, buildAnglePrompt, buildCopyPrompt, buildTranslationPrompt } from '@/lib/prompts';
 import { Avatar, MarketingAngle, Tone, Intensity, ExtractedProductData, ImageAnalysis } from '@/types';
 
+const ANTHROPIC_SYSTEM = 'You are an expert ecommerce marketing strategist and copywriter. Always respond with valid JSON only — no markdown fences, no explanation outside the JSON structure.';
+
 async function callAI(provider: string, apiKey: string, prompt: string, maxTokens = 2000): Promise<string> {
   if (provider === 'openai') {
     const client = new OpenAI({ apiKey });
@@ -21,10 +23,11 @@ async function callAI(provider: string, apiKey: string, prompt: string, maxToken
     const response = await client.messages.create({
       model: 'claude-opus-4-6',
       max_tokens: maxTokens,
+      system: ANTHROPIC_SYSTEM,
       messages: [{ role: 'user', content: prompt }],
     });
     const content = response.content[0];
-    if (content.type !== 'text') throw new Error('Unexpected response type');
+    if (content.type !== 'text') throw new Error('Unexpected response type from Anthropic');
     return content.text;
   }
   throw new Error('Unknown provider');
@@ -98,8 +101,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   } catch (error: unknown) {
     const err = error as { message?: string; status?: number };
-    if (err.status === 401) return NextResponse.json({ error: 'Invalid API key' }, { status: 401 });
-    if (err.status === 429) return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+    if (err.status === 401) return NextResponse.json({ error: 'Invalid API key — please re-validate your key in settings.' }, { status: 401 });
+    if (err.status === 429) return NextResponse.json({ error: 'Rate limit exceeded — please wait a moment and try again.' }, { status: 429 });
+    if (err.status === 400) return NextResponse.json({ error: `Bad request: ${err.message || 'check your inputs'}` }, { status: 400 });
     return NextResponse.json({ error: err.message || 'Generation failed' }, { status: 500 });
   }
 }

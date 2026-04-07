@@ -81,10 +81,11 @@ export async function POST(req: NextRequest) {
     $('script, style, nav, footer, header, .cookie-banner, .cookie-notice, .popup, .modal, iframe, .site-header, .site-footer, .breadcrumb, .pagination').remove();
 
     // --- Title ---
+    // og:title is preferred over raw <title> which often includes " | Store Name" suffixes
     const title =
       $('h1').first().text().trim() ||
+      $('meta[property="og:title"]').attr('content')?.trim() ||
       $('title').text().trim() ||
-      $('meta[property="og:title"]').attr('content') ||
       '';
 
     // --- Description ---
@@ -102,10 +103,12 @@ export async function POST(req: NextRequest) {
       '[class*="product-desc"]',
       '[class*="productDesc"]',
       '[id*="product-desc"]',
+      '.product-info__description',
+      '.product-details__description',
+      '[class*="product-info"]',
+      '[class*="productInfo"]',
       '.description',
       '[class*="description"]:not(meta)',
-      '.product-details__description',
-      '.product-info__description',
     ];
 
     let description = '';
@@ -117,6 +120,7 @@ export async function POST(req: NextRequest) {
 
     // --- Selling points ---
     const sellingPoints: string[] = [];
+    const seenSellingPoints = new Set<string>();
     const spSelectors = [
       '.product-features li',
       '.product-benefits li',
@@ -128,11 +132,22 @@ export async function POST(req: NextRequest) {
       '.product-description ul li',
       '.product__description ul li',
       '[itemprop="description"] ul li',
+      '[class*="product-info"] ul li',
+      '[class*="product-detail"] ul li',
     ];
     for (const sel of spSelectors) {
       $(sel).each((_, el) => {
         const text = $(el).text().trim();
-        if (text.length > 8 && text.length < 200 && sellingPoints.length < 12) sellingPoints.push(text);
+        const normalized = text.toLowerCase();
+        if (
+          text.length > 8 &&
+          text.length < 200 &&
+          sellingPoints.length < 12 &&
+          !seenSellingPoints.has(normalized)
+        ) {
+          sellingPoints.push(text);
+          seenSellingPoints.add(normalized);
+        }
       });
     }
 

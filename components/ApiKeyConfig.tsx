@@ -30,8 +30,8 @@ export function ApiKeyConfig() {
       });
       const data = await res.json();
       if (data.valid) { setSettings({ provider, apiKey: apiKey.trim(), validated: true }); setApiKey(''); }
-      else setError(data.error || 'מפתח API אינו תקין');
-    } catch { setError('שגיאת חיבור לשרת'); }
+      else setError(data.error || (uiLang === 'he' ? 'מפתח API אינו תקין' : 'Invalid API key'));
+    } catch { setError(uiLang === 'he' ? 'שגיאת חיבור לשרת' : 'Connection error — please try again'); }
     finally { setLoading(false); }
   };
 

@@ -26,6 +26,7 @@ function CopyBlock({ label, content, uiLang }: { label: string; content: string;
 }
 
 function ProductPageSection({ copy, uiLang }: { copy: ProductPageCopy; uiLang: 'he' | 'en' }) {
+  const [copiedAll, setCopiedAll] = useState(false);
   const fullText = [
     `${t(uiLang, 'headlineLabel')}: ${copy.headline}`,
     `${t(uiLang, 'subheadlineLabel')}: ${copy.subheadline}`,
@@ -38,10 +39,20 @@ function ProductPageSection({ copy, uiLang }: { copy: ProductPageCopy; uiLang: '
     `CTA: ${copy.cta}`,
   ].join('\n');
 
+  const handleCopyAll = async () => {
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopiedAll(true);
+      setTimeout(() => setCopiedAll(false), 2000);
+    } catch { /* clipboard access denied — silently ignore */ }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(fullText)}>{t(uiLang, 'copyAll')}</Button>
+        <Button variant="outline" size="sm" onClick={handleCopyAll}>
+          {copiedAll ? t(uiLang, 'copied') : t(uiLang, 'copyAll')}
+        </Button>
       </div>
       <CopyBlock label={t(uiLang, 'headlineLabel')} content={copy.headline} uiLang={uiLang} />
       <CopyBlock label={t(uiLang, 'subheadlineLabel')} content={copy.subheadline} uiLang={uiLang} />
@@ -75,12 +86,24 @@ function AdSection({ ad, index, uiLang }: { ad: AdCopy; index: number; uiLang: '
 }
 
 function VideoSection({ script, index, uiLang }: { script: VideoScript; index: number; uiLang: 'he' | 'en' }) {
+  const [copiedScript, setCopiedScript] = useState(false);
   const full = `${t(uiLang, 'hookLabel')}: ${script.hook}\n\n${t(uiLang, 'problemLabel')}: ${script.problem}\n\n${t(uiLang, 'solutionLabel')}: ${script.solution}\n\nCTA: ${script.cta}`;
+
+  const handleCopyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(full);
+      setCopiedScript(true);
+      setTimeout(() => setCopiedScript(false), 2000);
+    } catch { /* clipboard access denied — silently ignore */ }
+  };
+
   return (
     <div className="space-y-4 pb-4 border-b last:border-0">
       <div className="flex items-center justify-between">
         <Badge>{t(uiLang, 'scriptLabel')} {index + 1}</Badge>
-        <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(full)}>{t(uiLang, 'copyScript')}</Button>
+        <Button variant="ghost" size="sm" onClick={handleCopyScript}>
+          {copiedScript ? t(uiLang, 'copied') : t(uiLang, 'copyScript')}
+        </Button>
       </div>
       <CopyBlock label={t(uiLang, 'hookLabel')} content={script.hook} uiLang={uiLang} />
       <CopyBlock label={t(uiLang, 'problemLabel')} content={script.problem} uiLang={uiLang} />

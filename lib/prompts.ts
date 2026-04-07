@@ -34,63 +34,73 @@ export function buildStrategyPrompt(
     ? `כותרת: ${extracted.title || 'לא נמצא'}\nתיאור: ${extracted.description || 'לא נמצא'}\nנקודות מכירה: ${(extracted.sellingPoints || []).join(', ') || 'לא נמצאו'}${reviewsStr}`
     : `לא ניתן לחלץ מידע מה-URL${extracted?.error ? ': ' + extracted.error : ''}`;
   const imageStr = imageAnalysis?.success
-    ? `תיאור ויזואלי: ${imageAnalysis.description}`
+    ? `תיאור ויזואלי: ${imageAnalysis.description}\nמאפיינים: ${(imageAnalysis.visualAttributes || []).join(', ')}`
     : 'לא הועלתה תמונה או הניתוח נכשל';
 
   const lf8Drivers = [
-    'הישרדות, הנאה מחיים, הארכת חיים',
-    'הנאה מאוכל ומשקה',
-    'חופש מפחד, כאב וסכנה',
-    'קשרים מיניים ואהבה',
-    'תנאי מחיה נוחים',
-    'עליונות, ניצחון, עמידה בתחרות',
-    'הגנה ודאגה לאהובים',
-    'אישור חברתי וסטטוס',
+    '1. הישרדות, הנאה מחיים, הארכת חיים',
+    '2. הנאה מאוכל ומשקה',
+    '3. חופש מפחד, כאב וסכנה',
+    '4. קשרים מיניים ואהבה',
+    '5. תנאי מחיה נוחים',
+    '6. עליונות, ניצחון, עמידה בתחרות',
+    '7. הגנה ודאגה לאהובים',
+    '8. אישור חברתי וסטטוס',
   ];
 
   const brandLine = brandName
     ? `## מותג: ${brandName} (השתמש בשם המותג הזה בכל הניתוח)`
     : `## הערה: אין שם מותג — אל תזכיר ספקים, יצרנים, מקורות, AliExpress, Alibaba, Shein, Temu, Shopify, WooCommerce, או כל פלטפורמה/ספק חיצוני. כתוב רק על המוצר עצמו.`;
 
-  return `אתה אסטרטג שיווקי מומחה לאיקומרס. בצע ניתוח אסטרטגי מעמיק.
+  return `אתה אסטרטג שיווקי בכיר המתמחה באיקומרס ופסיכולוגיה של צרכנים. תפקידך: לנתח לעומק ולהפיק תובנות שיווקיות חדות, ספציפיות ומבוססות נתונים.
+
+חשוב מאוד: אל תכתוב אנליזה גנרית. השתמש בנתונים הספציפיים שניתנו לך — שמות, תיאורים, ביקורות אמיתיות. תיאורים כמו "מוצר איכותי לאנשים שרוצים לשפר חיים" הם חסרי ערך. הצטיין בספציפיות.
 
 ## מוצר: ${productName}
 ${brandLine}
 
-## מידע מ-URL
+## מידע שנחלץ מדף המוצר
 ${extractedStr}
 
-## ניתוח תמונה
+## ניתוח תמונת המוצר
 ${imageStr}
 
-## אווטארים
+## אווטארים (קהל יעד)
 ${avatarStr}
 
-## זווית שיווקית
-${selectedAngle ? `${selectedAngle.title}: ${selectedAngle.description}` : 'בחר את הזווית הטובה ביותר'}
+## זווית שיווקית נבחרת
+${selectedAngle ? `${selectedAngle.title}: ${selectedAngle.description}` : 'בחר את הזווית הטובה ביותר על פי הנתונים'}
 
 ## טון: ${toneMap[tone]}
 ## עוצמה: ${intensityMap[intensity]}
 ## להימנע: ${avoidStr}
 
-## LF8 Drivers
-${lf8Drivers.map((d, i) => `${i + 1}. ${d}`).join('\n')}
+## 8 דחפים עמוקים (LF8 — Life Force 8)
+${lf8Drivers.join('\n')}
+— בחר את ה-LF8 שמתחבר הכי חזק למוצר זה, עם הסבר ספציפי מדוע.
 
-צור ניתוח אסטרטגי ב-JSON בלבד:
+## הנחיות לאיכות:
+- confidence=high: יש כותרת מוצר, תיאור, ביקורות אמיתיות, ואווטארים מפורטים
+- confidence=medium: יש שם מוצר ואווטארים, אבל חסר URL/תמונה
+- confidence=low: רק שם מוצר בסיסי, כמעט אין נתונים
+- mainPainPoint ו-mainObjection חייבים להיות שונים זה מזה
+- mainDesiredOutcome צריך לתאר תוצאה ספציפית, לא "שיפור כללי"
+
+צור ניתוח אסטרטגי ב-JSON בלבד (ללא markdown, ללא טקסט מחוץ ל-JSON):
 {
-  "whatItIs": "תיאור קצר של המוצר",
-  "whoItIsFor": "מי הלקוח האידיאלי",
-  "mainPainPoint": "נקודת הכאב העיקרית",
-  "mainDesiredOutcome": "התוצאה הרצויה העיקרית",
-  "mainObjection": "ההתנגדות העיקרית",
-  "selectedAngle": "הזווית השיווקית שנבחרה",
+  "whatItIs": "תיאור מדויק וספציפי של המוצר",
+  "whoItIsFor": "תיאור ספציפי של הלקוח האידיאלי (גיל, מצב חיים, מטרה)",
+  "mainPainPoint": "נקודת הכאב הספציפית והחזקה ביותר — מה מציק לו עכשיו",
+  "mainDesiredOutcome": "התוצאה הספציפית שהלקוח רוצה להשיג",
+  "mainObjection": "ההתנגדות הגדולה ביותר לקנייה — מה מפריע לו לקנות",
+  "selectedAngle": "הזווית השיווקית שנבחרה ומדוע היא נכונה",
   "lf8Driver": {
     "name": "שם ה-LF8 הרלוונטי ביותר",
-    "description": "תיאורו",
-    "connection": "כיצד המוצר מתחבר לדחף הזה"
+    "description": "תיאור הדחף הזה",
+    "connection": "כיצד המוצר הזה ספציפית מתחבר לדחף הזה — 1-2 משפטים קונקרטיים"
   },
   "confidence": "high|medium|low",
-  "confidenceReason": "הסבר קצר על רמת הביטחון"
+  "confidenceReason": "הסבר קצר מה מקורות הנתונים שעמדו לרשותך"
 }`;
 }
 
@@ -102,22 +112,34 @@ export function buildAnglePrompt(
 ): string {
   const avatarStr = avatars.map((a) => `- ${a.name}: ${a.description}`).join('\n');
   const extractedStr = extracted?.success
-    ? `כותרת: ${extracted.title || ''}\nתיאור: ${extracted.description || ''}`
+    ? `כותרת: ${extracted.title || ''}\nתיאור: ${extracted.description || ''}\nנקודות מכירה: ${(extracted.sellingPoints || []).join(', ')}`
     : '';
   const imageStr = imageAnalysis?.success ? `תיאור ויזואלי: ${imageAnalysis.description}` : '';
+  const reviewsStr = extracted?.success && extracted.reviews && extracted.reviews.length > 0
+    ? `ביקורות לקוחות: ${extracted.reviews.slice(0, 3).map(r => `"${r}"`).join(' | ')}`
+    : '';
 
-  return `אתה אסטרטג שיווקי. המוצר: ${productName}
+  return `אתה אסטרטג שיווקי בכיר. הפק 4-5 זוויות שיווקיות שונות ומובחנות למוצר זה.
+
+מוצר: ${productName}
 
 אווטארים:
 ${avatarStr}
 
 ${extractedStr}
 ${imageStr}
+${reviewsStr}
 
-הצע 4-5 זוויות שיווקיות שונות. ענה ב-JSON בלבד:
+דרישות לזוויות:
+- כל זווית חייבת לפנות לדחף רגשי שונה (כאב, שאיפה, פחד, גאווה, שייכות וכו')
+- כל זווית חייבת להיות שונה מהותית — לא שינויים קלים של אותה זווית
+- זוויות טובות: פתרון בעיה, שינוי זהות, השוואה לחלופה, תוצאה ספציפית, FOMO/ייחודיות
+- תיאור הזווית = איך יראה הקופי שיוצא ממנה, לא הגדרה מופשטת
+
+ענה ב-JSON בלבד (ללא markdown):
 {
   "angles": [
-    {"id": "1", "title": "שם הזווית", "description": "תיאור קצר"}
+    {"id": "1", "title": "שם קצר וברור לזווית", "description": "כיצד הזווית הזו עובדת ומה ייחודה — משפט אחד חד"}
   ]
 }`;
 }
@@ -160,51 +182,66 @@ export function buildCopyPrompt(
     ? `\nביקורות אמיתיות מלקוחות (${extracted.reviews.length}) — השתמש בשפה ובתחושות שלהן:\n${extracted.reviews.map((r, i) => `${i + 1}. "${r}"`).join('\n')}`
     : '';
 
-  const context = `מוצר: ${productName}
+  // Strip metadata fields that are not useful for copywriting
+  const intelForPrompt = (() => {
+    const raw = intelligence as Record<string, unknown>;
+    const { dataSources: _ds, selectedTone: _st, selectedIntensity: _si, confidence: _c, confidenceReason: _cr, ...clean } = raw;
+    void _ds; void _st; void _si; void _c; void _cr;
+    return clean;
+  })();
+
+  const context = `אתה קופירייטר בכיר לאיקומרס. כתוב קופי שיווקי בעל ביצועים גבוהים — ספציפי, חד, משכנע.
+
+מוצר: ${productName}
 ${brandInstruction}
-זווית: ${selectedAngle?.title || ''} - ${selectedAngle?.description || ''}
-אווטאר ראשי: ${primaryAvatar?.name} - ${primaryAvatar?.description}
-ניתוח: ${JSON.stringify(intelligence)}
-${extracted?.success ? `מידע מהמוצר: ${extracted.description || ''}${copyReviews}` : ''}
+זווית שיווקית: ${selectedAngle?.title || ''} — ${selectedAngle?.description || ''}
+אווטאר ראשי: ${primaryAvatar?.name} — ${primaryAvatar?.description}
+
+ניתוח אסטרטגי:
+${JSON.stringify(intelForPrompt, null, 2)}
+
+${extracted?.success ? `תיאור המוצר (מהדף): ${extracted.description || ''}${copyReviews}` : ''}
 ${imageAnalysis?.success ? `מאפיינים ויזואליים: ${imageAnalysis.description}` : ''}
+
 טון: ${toneInstructions[tone]}
 עוצמה: ${intensityInstructions[intensity]}
 ${avoidStr}
 
-חשוב מאוד:
-- אל תכתוב קופי גנרי. שפה ספציפית, חיה, מוחשית.
-- אם יש ביקורות אמיתיות — השתמש בשפה, בביטויים, ובתחושות שעלו מהן. ביקורות הן זהב שיווקי.
-- אל תצטט ביקורות ישירות (אלא אם מדובר בסגנון UGC), אבל תטמיע את הרגשות והתוצאות שהן מתארות.
+כללי איכות מחייבים:
+- אסור לכתוב קופי גנרי. כל משפט חייב להיות ספציפי למוצר ולאווטאר הזה.
+- אם יש ביקורות אמיתיות — טמע את הרגשות, הביטויים, והתוצאות שלהן בשפה הטבעית של הקופי. אל תצטט אותן ישירות (אלא אם הסגנון UGC).
+- השתמש ב-LF8 driver שזוהה כדי להניע את הטקסט רגשית.
+- הנח את נקודת הכאב בתחילת הכותרות — לא את הפתרון.
 - הכל בעברית.`;
 
   if (section === 'productPage') {
     return `${context}
 
-צור קופי לדף מוצר. ענה ב-JSON בלבד:
+צור קופי לדף מוצר. ענה ב-JSON בלבד (ללא markdown):
 {
-  "headline": "כותרת ראשית",
-  "subheadline": "כותרת משנה",
-  "shortDescription": "תיאור קצר 2-3 משפטים",
-  "bulletPoints": ["נקודה 1", "נקודה 2", "נקודה 3", "נקודה 4", "נקודה 5"],
-  "salesSection": "קטע מכירה ארוך - 3-4 פסקאות",
-  "cta": "טקסט קריאה לפעולה"
+  "headline": "כותרת ראשית — פותחת בכאב או תוצאה, לא במוצר",
+  "subheadline": "כותרת משנה — מרחיבה ומוסיפה ספציפיות",
+  "shortDescription": "תיאור קצר 2-3 משפטים — מה המוצר עושה ולמי",
+  "bulletPoints": ["5 נקודות תועלת ספציפיות — לא תכונות, תועלות", "נקודה 2", "נקודה 3", "נקודה 4", "נקודה 5"],
+  "salesSection": "קטע מכירה — 3-4 פסקאות: פתח בכאב, הצג פתרון, הוכח, סגור עם דחיפות",
+  "cta": "CTA ספציפי ומניע פעולה"
 }`;
   }
 
   if (section === 'ads') {
     return `${context}
 
-צור 2 מודעות שונות. ענה ב-JSON בלבד:
+צור 2 מודעות שונות מהותית — אחת מכוונת לכאב, השנייה לשאיפה/תוצאה. ענה ב-JSON בלבד (ללא markdown):
 {
   "ads": [
     {
-      "headline": "כותרת",
-      "primaryText": "טקסט ראשי",
+      "headline": "כותרת מודעה — עד 40 תווים, פוגעת ישר",
+      "primaryText": "טקסט ראשי — 3-5 משפטים, hook + עניין + פתרון + CTA",
       "cta": "קריאה לפעולה",
-      "angle": "שם הזווית",
-      "shorterVersion": "גרסה קצרה",
-      "performanceHeadline": "כותרת ביצועים",
-      "broadAudienceVersion": "גרסה לקהל רחב"
+      "angle": "שם הזווית של המודעה הזו",
+      "shorterVersion": "גרסה קצרה של הטקסט הראשי — 1-2 משפטים בלבד",
+      "performanceHeadline": "כותרת ביצועים חלופית — שונה ממנגנון שכנוע אחר",
+      "broadAudienceVersion": "גרסה לקהל רחב — ללא הנחות על הפרובלם הספציפי"
     }
   ]
 }`;
@@ -212,31 +249,34 @@ ${avoidStr}
 
   return `${context}
 
-צור 2 סקריפטים לוידאו קצר. ענה ב-JSON בלבד:
+צור 2 סקריפטים לוידאו קצר — שונים מהותית: אחד מתחיל בהוק של בעיה, השני בהוק של תוצאה/שינוי. ענה ב-JSON בלבד (ללא markdown):
 {
   "scripts": [
     {
-      "hook": "הוק",
-      "problem": "הבעיה",
-      "solution": "הפתרון",
-      "cta": "קריאה לפעולה",
-      "shortHook": "הוק קצר לטיקטוק",
-      "voiceoverStructure": "מבנה VO עם תזמון"
+      "hook": "הוק — 1-2 משפטים שבורים את ה-scroll בתוך 3 שניות",
+      "problem": "הבעיה — תיאור חד של הכאב שהצופה מכיר",
+      "solution": "הפתרון — כיצד המוצר פותר את זה, עם תוצאה ספציפית",
+      "cta": "קריאה לפעולה — ישירה וברורה",
+      "shortHook": "הוק קצר לטיקטוק/ריילס — עד 8 מילים",
+      "voiceoverStructure": "מבנה VO: [0-3s] הוק / [3-8s] בעיה / [8-18s] פתרון+הדגמה / [18-22s] CTA"
     }
   ]
 }`;
 }
 
 export function buildTranslationPrompt(hebrewContent: object): string {
-  return `You are a professional marketing translator for ecommerce. Translate this Hebrew ecommerce copy to English.
+  return `You are a senior ecommerce copywriter and marketing translator. Your task: adapt this Hebrew ecommerce copy into high-performing English copy.
 
 Rules:
-- Preserve meaning, persuasion, tone, and intent
-- Adapt for English-speaking audiences, do NOT translate literally
-- Keep exact same JSON structure
+- This is ADAPTATION, not literal translation. Recreate the persuasive impact in English.
+- Preserve the emotional tone, urgency level, and marketing intent of each piece.
+- Use natural English marketing idioms — not Hebrew sentence structures translated word-for-word.
+- CTAs should feel native to English-speaking ecommerce (e.g. "Shop Now", "Get Yours", "Try It Today").
+- Hooks and headlines should punch hard — if the Hebrew original is aggressive, keep it aggressive in English.
+- Bullet points should remain scannable and benefit-focused.
+- Keep the exact same JSON structure and field names.
+- Return ONLY the JSON — no markdown fences, no explanation.
 
-Hebrew content:
-${JSON.stringify(hebrewContent, null, 2)}
-
-Return ONLY the translated JSON with the exact same structure, all values in English.`;
+Hebrew content to adapt:
+${JSON.stringify(hebrewContent, null, 2)}`;
 }

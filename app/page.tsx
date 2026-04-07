@@ -29,7 +29,9 @@ export default function Home() {
   const [generatingStatus, setGeneratingStatus] = useState('');
   const [generateError, setGenerateError] = useState('');
   const [regenerating, setRegenerating] = useState<string | null>(null);
+  const [regenerateError, setRegenerateError] = useState('');
   const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState('');
   const [projectId] = useState(uuidv4());
 
   // Pending project waiting for save decision
@@ -91,7 +93,7 @@ export default function Home() {
 
   const handleGenerate = async () => {
     if (!settings?.validated) { setGenerateError(uiLang === 'he' ? 'נא להגדיר מפתח API תחילה' : 'Please set up an API key first'); return; }
-    setStep('generating'); setGenerateError(''); setPendingProject(null); setProjectSaved(false);
+    setStep('generating'); setGenerateError(''); setPendingProject(null); setProjectSaved(false); setRegenerateError(''); setTranslateError('');
     try {
       setGeneratingStatus(t(uiLang, 'generatingStrategy'));
       const strategyData = await callGenerate('strategy');
@@ -138,18 +140,21 @@ export default function Home() {
   const handleRegenerateSection = async (section: 'productPage' | 'ads' | 'video') => {
     if (!settings?.validated || !intelligence) return;
     setRegenerating(section);
+    setRegenerateError('');
     try {
       const data = await callGenerate(section, { intelligence });
       if (section === 'productPage' && hebrewOutputs) { setHebrewOutputs({ ...hebrewOutputs, productPageCopy: data.productPageCopy }); setEnglishOutputs(undefined); }
       else if (section === 'ads' && hebrewOutputs) { setHebrewOutputs({ ...hebrewOutputs, adCopies: data.adCopies }); setEnglishOutputs(undefined); }
       else if (section === 'video' && hebrewOutputs) { setHebrewOutputs({ ...hebrewOutputs, videoScripts: data.videoScripts }); setEnglishOutputs(undefined); }
-    } catch (err: unknown) { console.error('Regeneration failed:', err); }
-    finally { setRegenerating(null); }
+    } catch (err: unknown) {
+      setRegenerateError((err as Error).message || (uiLang === 'he' ? 'שגיאה ביצירה מחדש' : 'Regeneration failed'));
+    } finally { setRegenerating(null); }
   };
 
   const handleTranslate = async () => {
     if (!settings?.validated || !hebrewOutputs) return;
     setTranslating(true);
+    setTranslateError('');
     try {
       const res = await fetch('/api/generate', {
         method: 'POST',
@@ -159,8 +164,9 @@ export default function Home() {
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setEnglishOutputs({ ...data.translated, language: 'en' });
-    } catch (err: unknown) { console.error('Translation failed:', err); }
-    finally { setTranslating(false); }
+    } catch (err: unknown) {
+      setTranslateError((err as Error).message || (uiLang === 'he' ? 'שגיאה בתרגום' : 'Translation failed'));
+    } finally { setTranslating(false); }
   };
 
   const handleOpenProject = (project: Project) => {
@@ -189,7 +195,7 @@ export default function Home() {
     setAngles([]); setSelectedAngle(undefined); setTone('direct'); setIntensity('balanced'); setThingsToAvoid([]);
     setExtractedData(undefined); setImageAnalysis(undefined); setIntelligence(undefined);
     setHebrewOutputs(undefined); setEnglishOutputs(undefined); setGenerateError('');
-    setPendingProject(null); setProjectSaved(false);
+    setPendingProject(null); setProjectSaved(false); setRegenerateError(''); setTranslateError('');
     setStep(1);
   };
 
@@ -316,6 +322,12 @@ export default function Home() {
                 )}
 
                 <IntelligenceSummary summary={intelligence} dataSources={intelligence.dataSources} />
+                {regenerateError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">{regenerateError}</div>
+                )}
+                {translateError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">{translateError}</div>
+                )}
                 <CopyOutput
                   hebrewOutputs={hebrewOutputs} englishOutputs={englishOutputs}
                   onRegenerateSection={handleRegenerateSection}
